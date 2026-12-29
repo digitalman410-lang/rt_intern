@@ -18,8 +18,10 @@ import {
 import { sha256Hex } from "@/lib/crypto";
 import { connectDB } from "@/lib/db";
 import { clearDraftCookie } from "@/lib/draft-cookie";
+import { sendEmail } from "@/lib/email";
 import { getServerEnv } from "@/lib/env";
 import { Draft } from "@/lib/models";
+import { absoluteAppUrl, publicEnv } from "@/lib/public-env";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { setRegistrationCookie } from "@/lib/registration-cookie";
 import {
@@ -28,9 +30,28 @@ import {
 } from "@/lib/registration-service";
 import { fieldErrorsFromZod, parseSubmission } from "@/lib/schemas";
 import { sendSms } from "@/lib/sms";
-import { registrationReceivedSms } from "@/lib/sms-templates";
+import { registrationReceivedMessage } from "@/lib/sms-templates";
 
 const MIN_DRAFT_TOKEN_LENGTH = 16;
+
+/**
+ * Use an absolute link in messages when NEXT_PUBLIC_APP_URL points to a real
+ * public origin; keep the relative path for localhost/development so SMS and
+ * email never advertise an unreachable local address.
+ */
+function publicLink(path: string): string {
+  const url = absoluteAppUrl(path);
+  if (!url) return path;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1") {
+      return path;
+    }
+  } catch {
+    return path;
+  }
+  return url;
+}
 
 /**
  * Final registration submission.
@@ -85,26 +106,46 @@ export async function POST(request: Request) {
     }
 
     // New registrations always continue to the payment proof page.
-    const nextPath = `/payment?reg=${encodeURIComponent(doc.regNumber)}`;
+    const paymentPath = `/payment?reg=${encodeURIComponent(doc.regNumber)}`;
+    const nextPath = paymentPath;
 
-    // Every new applicant receives a registration/awaiting-payment SMS after
-    // the response. SMS is best-effort and never blocks or fails submission.
+    // Every new applicant receives a registration/awaiting-payment message by
+    // SMS and email after the response. Both are best-effort and never block
+    // or fail submission.
     const regNumberValue = doc.regNumber;
     const phone = parsed.data.phone;
+    const email = parsed.data.email;
+    const fullName = parsed.data.fullName;
     const registrationId = doc._id;
     const feeRwf = doc.feeRwf;
+    const message = registrationReceivedMessage({
+      regNumber: regNumberValue,
+      feeRwf,
+      fullName,
+      momoCode: publicEnv.momoCode,
+      momoName: publicEnv.momoName,
+      paymentUrl: publicLink(paymentPath),
+      statusUrl: publicLink(`/status?reg=${encodeURIComponent(regNumberValue)}`),
+    });
     after(async () => {
-      const template = registrationReceivedSms({
-        regNumber: regNumberValue,
-        feeRwf,
-      });
-      await sendSms({
-        to: phone,
-        body: template.body,
-        template: template.template,
-        dedupeKey: `event:registration_received:${regNumberValue}`,
-        registrationId,
-      });
+      await Promise.all([
+        sendSms({
+          to: phone,
+          body: message.body,
+          template: message.template,
+          dedupeKey: `event:registration_received:${regNumberValue}`,
+          registrationId,
+        }),
+        sendEmail({
+          to: email,
+          subject: message.subject,
+          text: message.text,
+          html: message.html,
+          template: message.template,
+          dedupeKey: `event:registration_received:${regNumberValue}`,
+          registrationId,
+        }),
+      ]);
     });
 
     const response = NextResponse.json(

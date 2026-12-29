@@ -53,6 +53,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["nodemailer"],
   turbopack: {
     // Pin the workspace root to this project (a lockfile in a parent directory
     // would otherwise widen Turbopack's root to the home directory).

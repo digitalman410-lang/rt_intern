@@ -22,4 +22,12 @@ export {
   type SmsProvider,
   type SmsStatus,
 } from "./sms-message";
+export {
+  EmailMessage,
+  EMAIL_PROVIDERS,
+  EMAIL_STATUSES,
+  type EmailMessageDoc,
+  type EmailProvider,
+  type EmailStatus,
+} from "./email-message";
 export { RateLimit, type RateLimitDoc } from "./rate-limit";

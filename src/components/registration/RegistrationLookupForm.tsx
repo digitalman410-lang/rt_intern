@@ -15,7 +15,7 @@ import { cardClass, inputClass, labelClass, primaryButtonClass } from "./ui";
 
 const MSG_REQUIRED = "Kirasabwa / Required";
 const MSG_PHONE =
-  "Inomero ntari yo. Koresha 07XXXXXXXX cyangwa +2507XXXXXXXX / Enter a valid Rwandan number";
+  "Inomero ntari yo. Koresha 07XXXXXXXX / Enter a valid Rwandan number";
 const MSG_NOT_FOUND =
   "Nta yandikishwa ibonetse kuri iyi nimero na telefone / No registration found for that number and phone";
 

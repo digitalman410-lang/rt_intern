@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 
 const PHONE_REQUIRED = "Inomero ya telefone irasabwa / Phone number is required";
 const PHONE_INVALID =
-  "Inomero ntari yo. Koresha 07XXXXXXXX cyangwa +2507XXXXXXXX / Enter a valid Rwandan number";
+  "Inomero ntari yo. Koresha 07XXXXXXXX / Enter a valid Rwandan number";
 const CODE_FORMAT = "Kode igomba kuba imibare 6 / Code must be 6 digits";
 
 interface ResumeError {

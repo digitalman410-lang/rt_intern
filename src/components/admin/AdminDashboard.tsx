@@ -35,6 +35,7 @@ import {
   getDepartment,
 } from "@/lib/constants";
 import { formatPhoneForDisplay } from "@/lib/phone";
+import { ADMIN_DATA_CHANGED_EVENT } from "@/lib/site-notifications";
 import { cn } from "@/lib/utils";
 
 interface AdminDashboardProps {
@@ -177,6 +178,14 @@ export function AdminDashboard({
     return () => {
       cancelled = true;
     };
+  }, [load]);
+
+  useEffect(() => {
+    const handleDataChanged = () => {
+      void load();
+    };
+    window.addEventListener(ADMIN_DATA_CHANGED_EVENT, handleDataChanged);
+    return () => window.removeEventListener(ADMIN_DATA_CHANGED_EVENT, handleDataChanged);
   }, [load]);
 
   function updateFilter<K extends keyof AdminQueryState>(

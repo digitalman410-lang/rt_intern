@@ -18,6 +18,8 @@ export interface FormValues {
   dateOfBirth: string;
   gender: Gender;
   phone: string;
+  parentGuardianName: string;
+  parentGuardianPhone: string;
   whatsappSameAsPhone: boolean;
   whatsapp: string;
   email: string;
@@ -29,7 +31,6 @@ export interface FormValues {
   academicYear: string;
   supervisorName: string;
   supervisorPhone: string;
-  parentGuardianPhone: string;
   // Step 3 — RTGroup department
   preferredDepartment: DepartmentId;
   secondDepartment: DepartmentId | "";
@@ -54,6 +55,8 @@ export const emptyFormValues: FormValues = {
   dateOfBirth: "",
   gender: "" as Gender,
   phone: "",
+  parentGuardianName: "",
+  parentGuardianPhone: "",
   whatsappSameAsPhone: false,
   whatsapp: "",
   email: "",
@@ -64,7 +67,6 @@ export const emptyFormValues: FormValues = {
   academicYear: "",
   supervisorName: "",
   supervisorPhone: "",
-  parentGuardianPhone: "",
   preferredDepartment: "" as DepartmentId,
   secondDepartment: "",
   hasProjects: "" as YesNo,
@@ -77,7 +79,7 @@ export const emptyFormValues: FormValues = {
   declarationAccepted: false,
   signature: "",
   smsConsent: false,
-  paymentChoice: "" as PaymentChoice,
+  paymentChoice: "PAY_NOW",
 };
 
 export const FORM_FIELD_KEYS = Object.keys(emptyFormValues) as Array<keyof FormValues>;

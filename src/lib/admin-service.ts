@@ -13,6 +13,7 @@ import {
 } from "./constants";
 import type {
   AdminAuditEntry,
+  AdminNotificationEvent,
   AdminPaymentInfo,
   AdminRegistrationDetail,
   AdminRegistrationListItem,
@@ -274,6 +275,62 @@ async function buildAdminDetail(doc: RegistrationLean): Promise<AdminRegistratio
     ...(iso(doc.updatedAt) ? { updatedAt: iso(doc.updatedAt) } : {}),
     auditTrail,
   };
+}
+
+/* ── On-site notification feed ───────────────────────────────────────────── */
+
+/**
+ * Recent events used by the admin dashboard's polling notifications: every new
+ * registration and every uploaded payment proof (one event per submission).
+ * The client tracks seen event IDs and only alerts for events that arrive
+ * while the admin area is open.
+ */
+export async function getAdminNotifications(
+  perSourceLimit = 20,
+): Promise<AdminNotificationEvent[]> {
+  const [newDocsRaw, proofDocsRaw] = await Promise.all([
+    Registration.find({})
+      .sort({ submittedAt: -1, regNumber: -1 })
+      .limit(perSourceLimit)
+      .select("regNumber form.fullName submittedAt feeRwf")
+      .lean(),
+    Registration.find({ "payment.submittedAt": { $type: "date" } })
+      .sort({ "payment.submittedAt": -1, regNumber: -1 })
+      .limit(perSourceLimit)
+      .select("regNumber form.fullName submittedAt feeRwf payment")
+      .lean(),
+  ]);
+  const newDocs = newDocsRaw as RegistrationLean[];
+  const proofDocs = proofDocsRaw as RegistrationLean[];
+
+  const events: AdminNotificationEvent[] = [];
+  for (const doc of newDocs) {
+    events.push({
+      id: `new:${doc.regNumber}`,
+      type: "NEW_REGISTRATION",
+      regNumber: doc.regNumber,
+      fullName: doc.form.fullName,
+      createdAt: iso(doc.submittedAt) ?? new Date(0).toISOString(),
+      feeRwf: doc.feeRwf,
+    });
+  }
+  for (const doc of proofDocs) {
+    const payment = doc.payment;
+    if (!payment?.submittedAt) continue;
+    const submissions = payment.submissions ?? 1;
+    events.push({
+      id: `proof:${doc.regNumber}:${submissions}`,
+      type: "PAYMENT_SUBMITTED",
+      regNumber: doc.regNumber,
+      fullName: doc.form.fullName,
+      createdAt: iso(payment.submittedAt) ?? new Date(0).toISOString(),
+      feeRwf: doc.feeRwf,
+      ...(payment.transactionId ? { transactionId: payment.transactionId } : {}),
+    });
+  }
+
+  events.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  return events.slice(0, perSourceLimit * 2);
 }
 
 /* ── Stats & list ────────────────────────────────────────────────────────── */

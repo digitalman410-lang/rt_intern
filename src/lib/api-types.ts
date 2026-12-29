@@ -237,6 +237,23 @@ export interface AdminRegistrationDetailResponse {
   registration: AdminRegistrationDetail;
 }
 
+export type AdminNotificationType = "NEW_REGISTRATION" | "PAYMENT_SUBMITTED";
+
+export interface AdminNotificationEvent {
+  id: string;
+  type: AdminNotificationType;
+  regNumber: string;
+  fullName: string;
+  createdAt: string;
+  feeRwf?: number;
+  transactionId?: string;
+}
+
+export interface AdminNotificationsResponse {
+  ok: true;
+  events: AdminNotificationEvent[];
+}
+
 export interface AdminSmsResult {
   status: "MOCK" | "SENT" | "FAILED" | "SKIPPED";
   provider: "mock" | "pindo";

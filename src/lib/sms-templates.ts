@@ -32,6 +32,18 @@ export function resumeCodeSms(code: string): SmsTemplate {
   };
 }
 
+/** Confirmation after any registration is submitted (new flow: Pay now). */
+export function registrationReceivedSms(input: {
+  regNumber: string;
+  feeRwf: number;
+}): SmsTemplate {
+  const fee = formatRwf(input.feeRwf);
+  return {
+    template: "registration_received",
+    body: `HSW-2027: Twakiriye iyandikishwa yawe. Nimero: ${input.regNumber}. Irategereje kwishyura ${fee} kuri MoMo, hanyuma wohereze icyemezo kuri /payment. / Registration received. Pay ${fee} via MoMo, then upload your proof at /payment.`,
+  };
+}
+
 /** Confirmation after a registration is submitted with "pay later". */
 export function savedPayLaterSms(input: {
   regNumber: string;

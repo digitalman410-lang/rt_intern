@@ -20,8 +20,8 @@ import {
 
 const ACADEMIC_YEAR_PATTERN = /^\d{4}-\d{4}$/;
 
-const PHONE_HINT_RW = "Koresha 07XXXXXXXX cyangwa +2507XXXXXXXX";
-const PHONE_HINT_EN = "Use 07XXXXXXXX or +2507XXXXXXXX";
+const PHONE_HINT_RW = "Koresha 07XXXXXXXX";
+const PHONE_HINT_EN = "Use 07XXXXXXXX";
 
 /** Step 2 — Academic: school, level, option, year and supervisor. */
 export function StepAcademic() {
@@ -158,7 +158,7 @@ export function StepAcademic() {
         type="tel"
         inputMode="tel"
         autoComplete="off"
-        placeholder="07XX XXX XXX"
+        placeholder="07XXXXXXXX"
         maxLength={FIELD_MAX_LENGTH.supervisorPhone}
         hintRw={PHONE_HINT_RW}
         hintEn={PHONE_HINT_EN}

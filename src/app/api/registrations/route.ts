@@ -28,7 +28,7 @@ import {
 } from "@/lib/registration-service";
 import { fieldErrorsFromZod, parseSubmission } from "@/lib/schemas";
 import { sendSms } from "@/lib/sms";
-import { savedPayLaterSms } from "@/lib/sms-templates";
+import { registrationReceivedSms } from "@/lib/sms-templates";
 
 const MIN_DRAFT_TOKEN_LENGTH = 16;
 
@@ -84,29 +84,28 @@ export async function POST(request: Request) {
       }
     }
 
-    const nextPath =
-      parsed.data.paymentChoice === "PAY_NOW"
-        ? `/payment?reg=${encodeURIComponent(doc.regNumber)}`
-        : `/status?reg=${encodeURIComponent(doc.regNumber)}`;
+    // New registrations always continue to the payment proof page.
+    const nextPath = `/payment?reg=${encodeURIComponent(doc.regNumber)}`;
 
-    // "Pay later" applicants receive a confirmation SMS after the response.
-    // SMS is best-effort and never blocks or fails the submission.
-    if (parsed.data.paymentChoice === "PAY_LATER") {
-      const regNumberValue = doc.regNumber;
-      const phone = parsed.data.phone;
-      const registrationId = doc._id;
-      const feeRwf = doc.feeRwf;
-      after(async () => {
-        const template = savedPayLaterSms({ regNumber: regNumberValue, feeRwf });
-        await sendSms({
-          to: phone,
-          body: template.body,
-          template: template.template,
-          dedupeKey: `event:saved_pay_later:${regNumberValue}`,
-          registrationId,
-        });
+    // Every new applicant receives a registration/awaiting-payment SMS after
+    // the response. SMS is best-effort and never blocks or fails submission.
+    const regNumberValue = doc.regNumber;
+    const phone = parsed.data.phone;
+    const registrationId = doc._id;
+    const feeRwf = doc.feeRwf;
+    after(async () => {
+      const template = registrationReceivedSms({
+        regNumber: regNumberValue,
+        feeRwf,
       });
-    }
+      await sendSms({
+        to: phone,
+        body: template.body,
+        template: template.template,
+        dedupeKey: `event:registration_received:${regNumberValue}`,
+        registrationId,
+      });
+    });
 
     const response = NextResponse.json(
       {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/brand/Logo";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
@@ -11,8 +11,28 @@ import {
   type AdminQueryState,
 } from "@/components/admin/query";
 import { adminButtonSecondary } from "@/components/admin/ui";
-import type { AdminInfo, AdminSessionResponse, ApiErrorBody } from "@/lib/api-types";
+import { SiteToastStack, useToastQueue } from "@/components/notifications/SiteToast";
+import type {
+  AdminInfo,
+  AdminNotificationEvent,
+  AdminNotificationsResponse,
+  AdminSessionResponse,
+  ApiErrorBody,
+} from "@/lib/api-types";
+import {
+  ADMIN_DATA_CHANGED_EVENT,
+  type AdminDataChangedDetail,
+  currentNotificationPermission,
+  loadSeenNotificationIds,
+  saveSeenNotificationIds,
+  showBrowserNotification,
+} from "@/lib/site-notifications";
 import { cn } from "@/lib/utils";
+
+const ADMIN_NOTIFICATION_POLL_MS = 10_000;
+const SEEN_NOTIFICATIONS_KEY = "hsw:admin:seen-notifications:v1";
+
+type NotificationPermissionState = NotificationPermission | "unsupported";
 
 type SessionState = "loading" | "unauthenticated" | "authenticated" | "setup-error";
 
@@ -44,6 +64,22 @@ export function AdminApp({ logoSrc }: AdminAppProps) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [query, setQuery] = useState<AdminQueryState>({ ...EMPTY_ADMIN_QUERY });
   const [selectedReg, setSelectedReg] = useState<string | null>(null);
+  const { toasts, pushToast, dismissToast } = useToastQueue();
+  const [notificationPermission, setNotificationPermission] =
+    useState<NotificationPermissionState>("unsupported");
+  const seenNotificationIdsRef = useRef<Set<string> | null>(null);
+  const notificationsInitializedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      await Promise.resolve();
+      if (!cancelled) setNotificationPermission(currentNotificationPermission());
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const checkSession = useCallback(async (): Promise<void> => {
     try {
@@ -112,6 +148,8 @@ export function AdminApp({ logoSrc }: AdminAppProps) {
     setNotice("Your session has expired. Sign in again.");
     setState("unauthenticated");
     syncRegParam(null);
+    seenNotificationIdsRef.current = null;
+    notificationsInitializedRef.current = false;
   }, []);
 
   const handleLogout = useCallback(async (): Promise<void> => {
@@ -131,12 +169,115 @@ export function AdminApp({ logoSrc }: AdminAppProps) {
       setNotice(null);
       setState("unauthenticated");
       syncRegParam(null);
+      seenNotificationIdsRef.current = null;
+      notificationsInitializedRef.current = false;
     }
   }, []);
 
   const handleQueryChange = useCallback((patch: Partial<AdminQueryState>): void => {
     setQuery((previous) => ({ ...previous, ...patch }));
   }, []);
+
+  const requestNotifications = useCallback((): void => {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    void Notification.requestPermission()
+      .then((next) => setNotificationPermission(next))
+      .catch(() => {
+        setNotificationPermission(currentNotificationPermission());
+      });
+  }, []);
+
+  // Poll recent registration/payment events while signed in. Existing events
+  // are baselined silently on login; only events arriving afterwards trigger
+  // an on-site toast (and a browser notification when permission was granted).
+  useEffect(() => {
+    if (state !== "authenticated" || !admin) return;
+    let cancelled = false;
+
+    const poll = async (): Promise<void> => {
+      try {
+        const response = await fetch("/api/admin/notifications", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        if (cancelled) return;
+        if (response.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+        const json = (await response.json().catch(() => null)) as
+          | AdminNotificationsResponse
+          | ApiErrorBody
+          | null;
+        if (!response.ok || !json || json.ok !== true) return;
+        if (seenNotificationIdsRef.current === null) {
+          seenNotificationIdsRef.current = loadSeenNotificationIds(SEEN_NOTIFICATIONS_KEY);
+        }
+        const seen = seenNotificationIdsRef.current;
+        const events = json.events ?? [];
+
+        if (!notificationsInitializedRef.current) {
+          notificationsInitializedRef.current = true;
+          for (const event of events) seen.add(event.id);
+          saveSeenNotificationIds(SEEN_NOTIFICATIONS_KEY, seen);
+          return;
+        }
+
+        const fresh: AdminNotificationEvent[] = events.filter(
+          (event) => !seen.has(event.id),
+        );
+        if (fresh.length === 0) return;
+        for (const event of fresh) seen.add(event.id);
+        saveSeenNotificationIds(SEEN_NOTIFICATIONS_KEY, seen);
+
+        const newest = [...fresh].sort(
+          (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+        );
+        for (const event of newest.slice(0, 3)) {
+          const isNew = event.type === "NEW_REGISTRATION";
+          const title = isNew
+            ? `New registration: ${event.regNumber}`
+            : `Payment proof submitted: ${event.regNumber}`;
+          const body = isNew
+            ? `${event.fullName} submitted a new registration (awaiting payment).`
+            : `${event.fullName} uploaded a payment proof — awaiting verification.`;
+          pushToast({
+            id: `admin-notification-${event.id}`,
+            tone: isNew ? "info" : "warning",
+            title,
+            body,
+            actionLabel: "Open registration",
+            onAction: () => selectReg(event.regNumber),
+          });
+          showBrowserNotification(title, body, { tag: event.id });
+        }
+        for (const event of fresh) {
+          window.dispatchEvent(
+            new CustomEvent<AdminDataChangedDetail>(ADMIN_DATA_CHANGED_EVENT, {
+              detail: { regNumber: event.regNumber },
+            }),
+          );
+        }
+      } catch {
+        // Offline or transient server error: the next poll retries.
+      }
+    };
+
+    void poll();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void poll();
+    }, ADMIN_NOTIFICATION_POLL_MS);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") void poll();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [state, admin, pushToast, selectReg, handleUnauthorized]);
 
   if (state === "loading") {
     return (
@@ -204,6 +345,23 @@ export function AdminApp({ logoSrc }: AdminAppProps) {
             >
               {admin.name}
             </span>
+            {notificationPermission === "default" ? (
+              <button
+                type="button"
+                onClick={requestNotifications}
+                className={cn(adminButtonSecondary, "min-h-11 px-3 py-1.5")}
+                title="Show browser notifications for new registrations and payment proofs"
+              >
+                Enable alerts
+              </button>
+            ) : notificationPermission === "granted" ? (
+              <span
+                className="rounded-full border border-success/30 bg-success-soft px-2.5 py-1 text-xs font-semibold text-success"
+                title="Browser notifications are enabled"
+              >
+                Alerts on
+              </span>
+            ) : null}
             <button
               type="button"
               onClick={() => {
@@ -236,6 +394,8 @@ export function AdminApp({ logoSrc }: AdminAppProps) {
           />
         )}
       </main>
+
+      <SiteToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

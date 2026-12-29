@@ -35,6 +35,10 @@ import {
   type SubmittedStatus,
 } from "@/lib/constants";
 import { formatPhoneForDisplay } from "@/lib/phone";
+import {
+  ADMIN_DATA_CHANGED_EVENT,
+  type AdminDataChangedDetail,
+} from "@/lib/site-notifications";
 import { cn } from "@/lib/utils";
 
 interface AdminDetailProps {
@@ -190,6 +194,17 @@ export function AdminDetail({
       cancelled = true;
     };
   }, [loadDetail]);
+
+  useEffect(() => {
+    const handleDataChanged = (event: Event) => {
+      const detail = (event as CustomEvent<AdminDataChangedDetail>).detail;
+      if (!detail?.regNumber || detail.regNumber === regNumber) {
+        void loadDetail({ silent: true });
+      }
+    };
+    window.addEventListener(ADMIN_DATA_CHANGED_EVENT, handleDataChanged);
+    return () => window.removeEventListener(ADMIN_DATA_CHANGED_EVENT, handleDataChanged);
+  }, [loadDetail, regNumber]);
 
   function clearFieldError(key: string): void {
     setFieldErrors((previous) => {
@@ -552,6 +567,14 @@ export function AdminDetail({
               <InfoRow label="Date of birth" value={form.dateOfBirth} />
               <InfoRow label="Gender" value={genderLabel(form.gender)} />
               <InfoRow label="Phone" value={formatPhoneForDisplay(form.phone)} />
+              <InfoRow
+                label="Parent/guardian name"
+                value={form.parentGuardianName}
+              />
+              <InfoRow
+                label="Parent/guardian phone"
+                value={formatPhoneForDisplay(form.parentGuardianPhone)}
+              />
               <InfoRow label="WhatsApp" value={formatPhoneForDisplay(form.whatsapp)} />
               <InfoRow label="Email" value={form.email} />
               <InfoRow label="Residence" value={form.residence} />

@@ -13,8 +13,8 @@ import { FieldError, FieldLabelText } from "./FormPrimitives";
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
-const PHONE_HINT_RW = "Koresha 07XXXXXXXX cyangwa +2507XXXXXXXX";
-const PHONE_HINT_EN = "Use 07XXXXXXXX or +2507XXXXXXXX";
+const PHONE_HINT_RW = "Koresha 07XXXXXXXX";
+const PHONE_HINT_EN = "Use 07XXXXXXXX";
 
 function radioCardClass(selected: boolean): string {
   return cn(
@@ -101,20 +101,30 @@ export function StepPersonal() {
         type="tel"
         inputMode="tel"
         autoComplete="tel"
-        placeholder="07XX XXX XXX"
+        placeholder="07XXXXXXXX"
         maxLength={FIELD_MAX_LENGTH.phone}
         hintRw={PHONE_HINT_RW}
         hintEn={PHONE_HINT_EN}
       />
 
       <TextField
+        name="parentGuardianName"
+        labelRw="Amazina y'umubyeyi"
+        labelEn="Parent/guardian name"
+        type="text"
+        autoComplete="name"
+        placeholder="Uwase Aline"
+        maxLength={FIELD_MAX_LENGTH.parentGuardianName}
+      />
+
+      <TextField
         name="parentGuardianPhone"
-        labelRw="Nimero ya umwaka wa umunyemenyetse"
+        labelRw="Nimero y'umubyeyi"
         labelEn="Parent/guardian phone number"
         type="tel"
         inputMode="tel"
         autoComplete="tel"
-        placeholder="07XX XXX XXX"
+        placeholder="07XXXXXXXX"
         maxLength={FIELD_MAX_LENGTH.parentGuardianPhone}
         hintRw={PHONE_HINT_RW}
         hintEn={PHONE_HINT_EN}
@@ -153,7 +163,7 @@ export function StepPersonal() {
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="07XX XXX XXX"
+          placeholder="07XXXXXXXX"
           maxLength={FIELD_MAX_LENGTH.whatsapp}
           hintRw={PHONE_HINT_RW}
           hintEn={PHONE_HINT_EN}

@@ -37,16 +37,10 @@ const PAYMENT_CHOICE_OPTIONS: ReadonlyArray<{
     value: "PAY_NOW",
     rw: "Kwishyura nonaha",
     en: "Pay now",
-    descRw: "Ujya kuri paji yo kwishyura ako kanya nyuma yo kohereza ifishi.",
-    descEn: "Go to payment right after submitting your registration.",
-  },
-  {
-    value: "PAY_LATER",
-    rw: "Kwishyura nyuma",
-    en: "Save & pay later",
     descRw:
-      "Ohereza ifishi, hanyuma wishyure nyuma ukoresheje nimero yawe y'iyandikishwa.",
-    descEn: "Submit now and pay later using your registration number.",
+      "Ujya kuri paji yo kwishyura ako kanya nyuma yo kohereza ifishi, hanyuma wohereze icyemezo cy'ubwishyu.",
+    descEn:
+      "Go to payment right after submitting your registration, then upload your payment proof.",
   },
 ];
 
@@ -103,6 +97,16 @@ function buildSections(values: FormValues): ReviewSection[] {
         },
         { labelRw: "Igitsina", labelEn: "Gender", value: genderLabel(values.gender) },
         { labelRw: "Telefone", labelEn: "Phone", value: displayPhone(values.phone) },
+        {
+          labelRw: "Amazina y'umubyeyi",
+          labelEn: "Parent/guardian name",
+          value: displayText(values.parentGuardianName),
+        },
+        {
+          labelRw: "Nimero y'umubyeyi",
+          labelEn: "Parent/guardian phone",
+          value: displayPhone(values.parentGuardianPhone),
+        },
         {
           labelRw: "WhatsApp",
           labelEn: "WhatsApp",

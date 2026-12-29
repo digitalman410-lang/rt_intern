@@ -33,8 +33,7 @@ export const MSG = {
   tooLong: (max: number) => `Ntarenga inyuguti ${max} / Maximum ${max} characters`,
   choose: "Hitamo kimwe / Choose an option",
   email: "Imeri ntari yo / Enter a valid email address",
-  phone:
-    "Inomero ntari yo. Koresha 07XXXXXXXX cyangwa +2507XXXXXXXX / Enter a valid Rwandan number",
+  phone: "Inomero ntari yo. Koresha 07XXXXXXXX / Enter a valid Rwandan number",
   dob: "Itariki ntari yo / Enter a valid date of birth",
   dobFuture: "Itariki y'amavuko ntishobora kuba iri mu gihe kizaza / Date of birth cannot be in the future",
   dobRange: "Reba itariki y'amavuko / Check the date of birth",
@@ -126,6 +125,8 @@ export const formFields = {
   dateOfBirth: dateOfBirthField,
   gender: choice(GENDER_VALUES, MSG.choose),
   phone: phoneField,
+  parentGuardianName: text(2, FIELD_MAX_LENGTH.parentGuardianName),
+  parentGuardianPhone: phoneField,
   whatsappSameAsPhone: z.boolean({ error: MSG.invalidValue }),
   whatsapp: z
     .string({ error: MSG.phone })
@@ -144,7 +145,6 @@ export const formFields = {
     .regex(/^\d{4}-\d{4}$/, MSG.academicYear),
   supervisorName: text(2, FIELD_MAX_LENGTH.supervisorName),
   supervisorPhone: phoneField,
-  parentGuardianPhone: phoneField,
 
   // Step 3 — RTGroup department
   preferredDepartment: choice(DEPARTMENT_IDS, MSG.choose),
@@ -242,6 +242,8 @@ export const STEP_FIELDS = {
     "dateOfBirth",
     "gender",
     "phone",
+    "parentGuardianName",
+    "parentGuardianPhone",
     "whatsappSameAsPhone",
     "whatsapp",
     "email",
@@ -254,7 +256,6 @@ export const STEP_FIELDS = {
     "academicYear",
     "supervisorName",
     "supervisorPhone",
-    "parentGuardianPhone",
   ],
   3: ["preferredDepartment", "secondDepartment"],
   4: [
@@ -290,7 +291,9 @@ export function normalizeFormValues(values: FormValues): RegistrationFormData {
     whatsapp,
     email: values.email.trim().toLowerCase(),
     supervisorPhone: normalizePhone(values.supervisorPhone) ?? values.supervisorPhone.trim(),
+    parentGuardianName: collapseSpaces(values.parentGuardianName),
     parentGuardianPhone: normalizePhone(values.parentGuardianPhone) ?? values.parentGuardianPhone.trim(),
+    paymentChoice: "PAY_NOW",
     signature: collapseSpaces(values.signature),
     projectsDescription:
       values.hasProjects === "YEGO" ? values.projectsDescription.trim() : "",
@@ -323,6 +326,8 @@ export const draftDataSchema = z
     dateOfBirth: draftOptionalText(FIELD_MAX_LENGTH.dateOfBirth),
     gender: draftOptionalText(FIELD_MAX_LENGTH.gender),
     phone: draftOptionalText(FIELD_MAX_LENGTH.phone),
+    parentGuardianName: draftOptionalText(FIELD_MAX_LENGTH.parentGuardianName),
+    parentGuardianPhone: draftOptionalText(FIELD_MAX_LENGTH.parentGuardianPhone),
     whatsappSameAsPhone: draftOptionalBoolean,
     whatsapp: draftOptionalText(FIELD_MAX_LENGTH.whatsapp),
     email: draftOptionalText(FIELD_MAX_LENGTH.email),
@@ -333,7 +338,6 @@ export const draftDataSchema = z
     academicYear: draftOptionalText(FIELD_MAX_LENGTH.academicYear),
     supervisorName: draftOptionalText(FIELD_MAX_LENGTH.supervisorName),
     supervisorPhone: draftOptionalText(FIELD_MAX_LENGTH.supervisorPhone),
-    parentGuardianPhone: draftOptionalText(FIELD_MAX_LENGTH.parentGuardianPhone),
     preferredDepartment: draftOptionalText(FIELD_MAX_LENGTH.preferredDepartment),
     secondDepartment: draftOptionalText(FIELD_MAX_LENGTH.secondDepartment),
     hasProjects: draftOptionalText(FIELD_MAX_LENGTH.hasProjects),

@@ -24,7 +24,8 @@ export function isValidPhone(input: string): boolean {
 }
 
 /** Display helper: +250788123456 -> 0788 123 456 */
-export function formatPhoneForDisplay(phone: string): string {
+export function formatPhoneForDisplay(phone: string | null | undefined): string {
+  if (!phone) return "";
   const match = /^\+250(7[2389]\d)(\d{3})(\d{3})$/.exec(phone);
   if (!match) return phone;
   return `0${match[1]} ${match[2]} ${match[3]}`;

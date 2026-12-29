@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { Bi } from "@/components/i18n/Bi";
+import { SiteToastStack } from "@/components/notifications/SiteToast";
 import { PaymentInstructions } from "@/components/registration/PaymentInstructions";
 import { ProofUploadForm } from "@/components/registration/ProofUploadForm";
 import { RegistrationLookupForm } from "@/components/registration/RegistrationLookupForm";
@@ -16,6 +17,7 @@ import {
   textLinkClass,
 } from "@/components/registration/ui";
 import { useRegistrationAccess } from "@/components/registration/use-registration";
+import { useRegistrationNotifications } from "@/components/registration/use-registration-notifications";
 import { formatRwf } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -95,6 +97,11 @@ export function PaymentPanel() {
   const initialReg = (searchParams.get("reg") ?? "").trim();
   const { state, registration, problem, refresh, accept, markUnauthorized } =
     useRegistrationAccess(initialReg);
+  const { toasts, dismissToast } = useRegistrationNotifications({
+    registration,
+    state,
+    refresh,
+  });
   const [refreshing, setRefreshing] = useState(false);
 
   async function handleRetry() {
@@ -314,6 +321,8 @@ export function PaymentPanel() {
           <Bi rw="Turavugurura…" en="Refreshing…" />
         </p>
       ) : null}
+
+      <SiteToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

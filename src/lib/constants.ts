@@ -216,6 +216,7 @@ export const FIELD_MAX_LENGTH = {
   academicYear: 24,
   supervisorName: 120,
   supervisorPhone: 24,
+  parentGuardianName: 120,
   parentGuardianPhone: 24,
   preferredDepartment: 40,
   secondDepartment: 40,

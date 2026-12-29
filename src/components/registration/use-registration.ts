@@ -48,6 +48,11 @@ export function useRegistrationAccess(initialRegNumber: string): RegistrationAcc
   const [registration, setRegistration] = useState<RegistrationSnapshot | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const seqRef = useRef(0);
+  const currentRegRef = useRef<RegistrationSnapshot | null>(null);
+
+  useEffect(() => {
+    currentRegRef.current = registration;
+  }, [registration]);
 
   const fetchRegistration = useCallback(
     async (regNumber: string, options?: { silent?: boolean }): Promise<void> => {
@@ -116,11 +121,12 @@ export function useRegistrationAccess(initialRegNumber: string): RegistrationAcc
   }, [initial, fetchRegistration]);
 
   const refresh = useCallback(async (): Promise<void> => {
-    const target = registration?.regNumber ?? initial;
+    const current = currentRegRef.current;
+    const target = current?.regNumber ?? initial;
     if (target) {
-      await fetchRegistration(target, { silent: Boolean(registration) });
+      await fetchRegistration(target, { silent: Boolean(current) });
     }
-  }, [fetchRegistration, registration, initial]);
+  }, [fetchRegistration, initial]);
 
   const accept = useCallback((snapshot: RegistrationSnapshot): void => {
     seqRef.current += 1;

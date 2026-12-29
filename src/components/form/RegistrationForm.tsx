@@ -50,6 +50,7 @@ import {
   formSchema,
   type FormStep,
 } from "@/lib/schemas";
+import { setFlashToast } from "@/lib/site-notifications";
 import { cn } from "@/lib/utils";
 
 import { FormProgress } from "./FormProgress";
@@ -674,6 +675,11 @@ export function RegistrationForm() {
       latestLocalRef.current = null;
       lastSyncedUpdatedAtRef.current = Number.MAX_SAFE_INTEGER;
       clearLocalDraft();
+      setFlashToast({
+        tone: "info",
+        title: "Ifishi yakiriwe / Registration received",
+        body: `Nimero yawe ni ${json.registration.regNumber}. Ohereza icyemezo cy'ubwishyu kugira ngo twemeze iyandikishwa. / Your registration number is ${json.registration.regNumber}. Upload your payment proof to continue.`,
+      });
       router.push(json.nextPath);
     } catch {
       setSubmitError({

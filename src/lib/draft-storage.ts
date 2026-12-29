@@ -51,6 +51,9 @@ export function sanitizeDraftData(input: unknown): FormValues {
       target[key] = value;
     }
   }
+  // Payment is Pay now only. Migrate older drafts that chose PAY_LATER or
+  // left the choice empty so the single payment option stays selected.
+  data.paymentChoice = "PAY_NOW";
   return data;
 }
 

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { Bi } from "@/components/i18n/Bi";
+import { SiteToastStack } from "@/components/notifications/SiteToast";
 import { RegistrationLookupForm } from "@/components/registration/RegistrationLookupForm";
 import { StatusBadge } from "@/components/registration/StatusBadge";
 import {
@@ -14,6 +15,7 @@ import {
   textLinkClass,
 } from "@/components/registration/ui";
 import { useRegistrationAccess } from "@/components/registration/use-registration";
+import { useRegistrationNotifications } from "@/components/registration/use-registration-notifications";
 import {
   STATUS_LABELS,
   formatRwf,
@@ -219,6 +221,11 @@ export function StatusPanel() {
   const initialReg = (searchParams.get("reg") ?? "").trim();
   const { state, registration, problem, refresh, accept } =
     useRegistrationAccess(initialReg);
+  const { toasts, dismissToast } = useRegistrationNotifications({
+    registration,
+    state,
+    refresh,
+  });
   const [refreshing, setRefreshing] = useState(false);
 
   async function handleRefresh() {
@@ -343,6 +350,16 @@ export function StatusPanel() {
                 labelRw="Telefone"
                 labelEn="Phone"
                 value={formatPhoneForDisplay(registration.form.phone)}
+              />
+              <DetailRow
+                labelRw="Amazina y'umubyeyi"
+                labelEn="Parent/guardian"
+                value={registration.form.parentGuardianName || "—"}
+              />
+              <DetailRow
+                labelRw="Nimero y'umubyeyi"
+                labelEn="Parent/guardian phone"
+                value={formatPhoneForDisplay(registration.form.parentGuardianPhone) || "—"}
               />
               <DetailRow labelRw="Imeri" labelEn="Email" value={registration.form.email} />
               <DetailRow
@@ -499,6 +516,8 @@ export function StatusPanel() {
           </div>
         </div>
       ) : null}
+
+      <SiteToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

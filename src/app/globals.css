@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RTGroup design tokens — HSW-2027 registration
+   Brand colors are sampled from the RTGroup logo (do not recolor the logo).
+   Contrast (WCAG AA) notes:
+   • brand-blue #2EAAFA on white = 2.55:1 → decorative/large graphics only,
+     never small text on light backgrounds. On ink it is 6.49:1.
+   • brand-orange #FF5F00 on white = 3.05:1 → sparing accent (bars, icons ≥24px,
+     borders), never body text on light backgrounds.
+   • primary #0A4F80 on white = 8.60:1, white on primary = 8.60:1 (AA/AAA).
+   ──────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Brand palette */
+  --color-brand-blue: #2eaaFa;
+  --color-brand-orange: #ff5f00;
+  --color-brand-navy: #0a4f80;
+  --color-ink: #14202b;
+  --color-paper: #f7f9fb;
+
+  /* Semantic surfaces & text */
+  --color-canvas: #f7f9fb;
+  --color-surface: #ffffff;
+  --color-primary: #0a4f80;
+  --color-primary-hover: #083e66;
+  --color-primary-active: #06314f;
+  --color-primary-soft: #e6f1f8;
+  --color-accent: #ff5f00;
+  --color-accent-soft: #fff1e8;
+  --color-muted: #4a5a6a;
+  --color-subtle: #5b6b7b;
+  --color-line: #d9e2ea;
+  --color-line-strong: #7c8b9a;
+  --color-danger: #b42318;
+  --color-danger-hover: #912018;
+  --color-danger-soft: #fdecea;
+  --color-success: #067647;
+  --color-success-soft: #e7f6ec;
+  --color-warning: #8a4b08;
+  --color-warning-soft: #fff4e5;
+
+  /* Typography — one distinctive font loaded through next/font (Sora) */
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgb(20 32 43 / 0.04),
+    0 10px 28px -14px rgb(20 32 43 / 0.16);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-blue);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  /* Respect users who prefer reduced motion: no transitions/animations. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Subtle step transition (200 ms; disabled by the reduced-motion rule above). */
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.step-enter {
+  animation: step-enter 200ms ease-out;
+}

@@ -1,0 +1,3 @@
+# Private registration link and admin area — keep everything out of search engines.
+User-Agent: *
+Disallow: /

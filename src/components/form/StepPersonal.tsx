@@ -107,6 +107,19 @@ export function StepPersonal() {
         hintEn={PHONE_HINT_EN}
       />
 
+      <TextField
+        name="parentGuardianPhone"
+        labelRw="Nimero ya umwaka wa umunyemenyetse"
+        labelEn="Parent/guardian phone number"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        placeholder="07XX XXX XXX"
+        maxLength={FIELD_MAX_LENGTH.parentGuardianPhone}
+        hintRw={PHONE_HINT_RW}
+        hintEn={PHONE_HINT_EN}
+      />
+
       <div>
         <label
           htmlFor="whatsappSameAsPhone"

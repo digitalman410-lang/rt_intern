@@ -144,6 +144,7 @@ export const formFields = {
     .regex(/^\d{4}-\d{4}$/, MSG.academicYear),
   supervisorName: text(2, FIELD_MAX_LENGTH.supervisorName),
   supervisorPhone: phoneField,
+  parentGuardianPhone: phoneField,
 
   // Step 3 — RTGroup department
   preferredDepartment: choice(DEPARTMENT_IDS, MSG.choose),
@@ -253,6 +254,7 @@ export const STEP_FIELDS = {
     "academicYear",
     "supervisorName",
     "supervisorPhone",
+    "parentGuardianPhone",
   ],
   3: ["preferredDepartment", "secondDepartment"],
   4: [
@@ -288,6 +290,7 @@ export function normalizeFormValues(values: FormValues): RegistrationFormData {
     whatsapp,
     email: values.email.trim().toLowerCase(),
     supervisorPhone: normalizePhone(values.supervisorPhone) ?? values.supervisorPhone.trim(),
+    parentGuardianPhone: normalizePhone(values.parentGuardianPhone) ?? values.parentGuardianPhone.trim(),
     signature: collapseSpaces(values.signature),
     projectsDescription:
       values.hasProjects === "YEGO" ? values.projectsDescription.trim() : "",
@@ -330,6 +333,7 @@ export const draftDataSchema = z
     academicYear: draftOptionalText(FIELD_MAX_LENGTH.academicYear),
     supervisorName: draftOptionalText(FIELD_MAX_LENGTH.supervisorName),
     supervisorPhone: draftOptionalText(FIELD_MAX_LENGTH.supervisorPhone),
+    parentGuardianPhone: draftOptionalText(FIELD_MAX_LENGTH.parentGuardianPhone),
     preferredDepartment: draftOptionalText(FIELD_MAX_LENGTH.preferredDepartment),
     secondDepartment: draftOptionalText(FIELD_MAX_LENGTH.secondDepartment),
     hasProjects: draftOptionalText(FIELD_MAX_LENGTH.hasProjects),

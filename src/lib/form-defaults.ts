@@ -29,6 +29,7 @@ export interface FormValues {
   academicYear: string;
   supervisorName: string;
   supervisorPhone: string;
+  parentGuardianPhone: string;
   // Step 3 — RTGroup department
   preferredDepartment: DepartmentId;
   secondDepartment: DepartmentId | "";
@@ -63,6 +64,7 @@ export const emptyFormValues: FormValues = {
   academicYear: "",
   supervisorName: "",
   supervisorPhone: "",
+  parentGuardianPhone: "",
   preferredDepartment: "" as DepartmentId,
   secondDepartment: "",
   hasProjects: "" as YesNo,
